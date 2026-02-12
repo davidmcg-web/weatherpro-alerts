@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import StarRating from "@/components/StarRating";
-import { Clock, Users, ArrowLeft, Send, Loader2 } from "lucide-react";
+import { Clock, Users, ArrowLeft, Send, Loader2, Coffee } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface Recipe {
@@ -35,6 +35,7 @@ interface Review {
 
 export default function RecipeDetail() {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -42,6 +43,7 @@ export default function RecipeDetail() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [authorName, setAuthorName] = useState<string>("Anonymous");
   const [loading, setLoading] = useState(true);
+  const [coffeeLoading, setCoffeeLoading] = useState(false);
 
   const [newRating, setNewRating] = useState(0);
   const [newComment, setNewComment] = useState("");
@@ -50,6 +52,12 @@ export default function RecipeDetail() {
   useEffect(() => {
     if (id) fetchRecipe();
   }, [id]);
+
+  useEffect(() => {
+    if (searchParams.get("coffee") === "success") {
+      toast({ title: "Thank you! ☕", description: "Your coffee was sent successfully." });
+    }
+  }, [searchParams]);
 
   async function fetchRecipe() {
     setLoading(true);
@@ -93,6 +101,21 @@ export default function RecipeDetail() {
     setSubmitting(false);
   }
 
+  async function buyACoffee() {
+    if (!user) return;
+    setCoffeeLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("create-coffee-payment", {
+        body: { recipeId: id, authorName },
+      });
+      if (error) throw error;
+      if (data?.url) window.open(data.url, "_blank");
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    }
+    setCoffeeLoading(false);
+  }
+
   if (loading) return <div className="container mx-auto px-4 py-20 text-center"><Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" /></div>;
   if (!recipe) return <div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Recipe not found.</div>;
 
@@ -110,6 +133,18 @@ export default function RecipeDetail() {
 
       <h1 className="font-display text-4xl font-bold">{recipe.title}</h1>
       <p className="mt-1 text-sm text-muted-foreground">by {authorName}</p>
+
+      {user && recipe.user_id !== user.id && (
+        <Button
+          onClick={buyACoffee}
+          disabled={coffeeLoading}
+          variant="outline"
+          className="mt-3 gap-2"
+        >
+          {coffeeLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Coffee className="h-4 w-4" />}
+          Buy {authorName} a Coffee — $3
+        </Button>
+      )}
 
       <div className="mt-3 flex items-center gap-4">
         <StarRating rating={avgRating} />

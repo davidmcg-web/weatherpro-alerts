@@ -2,3 +2,6 @@ project_id = "wvouoniahbkvdtqviqmm"
 
 [functions.generate-recipes]
 verify_jwt = false
+
+[functions.create-coffee-payment]
+verify_jwt = false
