@@ -83,6 +83,10 @@ export default function RecipeDetail() {
 
   async function submitReview() {
     if (!user || newRating === 0) return;
+    if (newComment.length > 1000) {
+      toast({ title: "Comment too long", description: "Maximum 1000 characters allowed.", variant: "destructive" });
+      return;
+    }
     setSubmitting(true);
     const { error } = await supabase.from("reviews").insert({
       recipe_id: id!,
@@ -191,7 +195,9 @@ export default function RecipeDetail() {
                 placeholder="Share your thoughts (optional)"
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
+                maxLength={1000}
               />
+              <p className="mt-1 text-xs text-muted-foreground text-right">{newComment.length}/1000</p>
               <Button onClick={submitReview} disabled={newRating === 0 || submitting} className="mt-3">
                 {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
                 Submit Review
