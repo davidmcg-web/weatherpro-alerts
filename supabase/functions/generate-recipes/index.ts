@@ -29,7 +29,30 @@ serve(async (req) => {
       });
     }
 
-    const { ingredients } = await req.json();
+    const body = await req.json();
+    const { ingredients } = body;
+
+    // Validate input
+    if (!Array.isArray(ingredients)) {
+      return new Response(JSON.stringify({ error: "ingredients must be an array" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (ingredients.length === 0 || ingredients.length > 20) {
+      return new Response(JSON.stringify({ error: "Please provide 1-20 ingredients" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const sanitizedIngredients = ingredients
+      .map((ing: unknown) => String(ing).trim())
+      .filter((ing: string) => ing.length > 0 && ing.length <= 100)
+      .slice(0, 20);
+    if (sanitizedIngredients.length === 0) {
+      return new Response(JSON.stringify({ error: "No valid ingredients provided" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
@@ -48,7 +71,7 @@ serve(async (req) => {
           },
           {
             role: "user",
-            content: `I have these ingredients: ${ingredients.join(", ")}. Suggest 3 creative recipes I can make.`,
+            content: `I have these ingredients: ${sanitizedIngredients.join(", ")}. Suggest 3 creative recipes I can make.`,
           },
         ],
         tools: [
@@ -114,7 +137,7 @@ serve(async (req) => {
     });
   } catch (e) {
     console.error("generate-recipes error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
+    return new Response(JSON.stringify({ error: "Failed to generate recipes. Please try again." }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
