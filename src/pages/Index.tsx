@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import RecipeCard from "@/components/RecipeCard";
-import { Search, ChefHat, Sparkles } from "lucide-react";
+import { Search, ChefHat, Sparkles, Heart, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useToast } from "@/hooks/use-toast";
 
 type SortOption = "newest" | "highest" | "most_reviewed";
 
@@ -29,6 +31,17 @@ export default function Index() {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortOption>("newest");
   const [loading, setLoading] = useState(true);
+  const [donating, setDonating] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (searchParams.get("donated") === "success") {
+      toast({ title: "Thank you! 💙", description: "Your donation means the world to us!" });
+      searchParams.delete("donated");
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, []);
 
   useEffect(() => {
     fetchRecipes();
@@ -92,6 +105,35 @@ export default function Index() {
           </p>
           <Button asChild size="lg" variant="secondary" className="mt-8 font-display text-lg">
             <Link to="/generate"><Sparkles className="mr-2 h-5 w-5" /> Generate a Recipe</Link>
+          </Button>
+        </div>
+      </section>
+
+      {/* Donate Banner */}
+      <section className="bg-secondary px-4 py-8">
+        <div className="container mx-auto flex flex-col items-center justify-between gap-4 sm:flex-row">
+          <div className="text-center sm:text-left">
+            <h3 className="font-display text-xl font-bold">Love FlavorFeed?</h3>
+            <p className="text-muted-foreground">Help us keep the kitchen running with a $5 donation.</p>
+          </div>
+          <Button
+            size="lg"
+            disabled={donating}
+            onClick={async () => {
+              setDonating(true);
+              try {
+                const { data, error } = await supabase.functions.invoke("create-donation");
+                if (error) throw error;
+                if (data?.url) window.location.href = data.url;
+              } catch {
+                toast({ title: "Error", description: "Could not start donation. Please try again.", variant: "destructive" });
+              } finally {
+                setDonating(false);
+              }
+            }}
+          >
+            {donating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Heart className="mr-2 h-4 w-4" />}
+            Donate $5
           </Button>
         </div>
       </section>
