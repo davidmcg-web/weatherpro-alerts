@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.create-coffee-payment]
 verify_jwt = false
+
+[functions.create-donation]
+verify_jwt = false
