@@ -20,6 +20,8 @@ export type Database = {
           created_at: string
           display_name: string | null
           id: string
+          plan: string
+          stripe_customer_id: string | null
           updated_at: string
           user_id: string
         }
@@ -28,6 +30,8 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          plan?: string
+          stripe_customer_id?: string | null
           updated_at?: string
           user_id: string
         }
@@ -36,8 +40,112 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          plan?: string
+          stripe_customer_id?: string | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      locations: {
+        Row: {
+          id: string
+          user_id: string
+          name: string
+          city: string
+          lat: number
+          lng: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          name: string
+          city: string
+          lat: number
+          lng: number
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          name?: string
+          city?: string
+          lat?: number
+          lng?: number
+          created_at?: string
+        }
+        Relationships: []
+      }
+      rules: {
+        Row: {
+          id: string
+          location_id: string
+          type: string
+          threshold: number | null
+          time_window_start: string | null
+          time_window_end: string | null
+          channel: string
+          is_premium: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          location_id: string
+          type: string
+          threshold?: number | null
+          time_window_start?: string | null
+          time_window_end?: string | null
+          channel?: string
+          is_premium?: boolean
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          location_id?: string
+          type?: string
+          threshold?: number | null
+          time_window_start?: string | null
+          time_window_end?: string | null
+          channel?: string
+          is_premium?: boolean
+          created_at?: string
+        }
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          id: string
+          user_id: string
+          stripe_subscription_id: string | null
+          stripe_customer_id: string | null
+          status: string
+          plan: string
+          sms_enabled: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          stripe_subscription_id?: string | null
+          stripe_customer_id?: string | null
+          status?: string
+          plan?: string
+          sms_enabled?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          stripe_subscription_id?: string | null
+          stripe_customer_id?: string | null
+          status?: string
+          plan?: string
+          sms_enabled?: boolean
+          created_at?: string
+          updated_at?: string
         }
         Relationships: []
       }
